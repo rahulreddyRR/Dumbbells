@@ -9,7 +9,7 @@ import { PlanExercise, DayPlan, WorkoutPlan } from '../../data/workoutPlans';
 import { useWorkoutStore } from '../../store/workoutStore';
 import { ConfirmationModal } from '../../components/common/ConfirmationModal';
 import { EXERCISES, CATEGORIES } from '../../data/exercises';
-import { syncDays } from '../../utils/plan';
+import { formatWeight, isBarbell, syncDays } from '../../utils/plan';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateCustomPlan'>;
 
@@ -185,12 +185,6 @@ export const CreateCustomPlanScreen: React.FC<Props> = ({ navigation }) => {
 
         // Estimate calories and weight (simple calculation)
         const estimatedCalories = totalExercises * 12; // ~12 calories per exercise
-        const estimatedWeight = days.reduce((sum, day) => {
-            return sum + day.exercises.reduce((daySum, ex) => {
-                const weightNum = parseFloat(ex.weight) || 0;
-                return daySum + weightNum;
-            }, 0);
-        }, 0);
         const estimatedMinutes = totalExercises * 2; // ~2 minutes per exercise
 
         // Create WorkoutPlan object
@@ -204,17 +198,13 @@ export const CreateCustomPlanScreen: React.FC<Props> = ({ navigation }) => {
             restBetweenExercises: parseInt(restBetweenExercises) || 90,
             stats: {
                 calories: estimatedCalories,
-                weight: estimatedWeight,
+                weight: 0, // worked out by the store
                 minutes: estimatedMinutes,
             },
             schedule: days.map(day => {
                 // Calculate per-day stats
                 const dayExerciseCount = day.exercises.length;
                 const dayCalories = dayExerciseCount * 12; // ~12 calories per exercise
-                const dayWeight = day.exercises.reduce((sum, ex) => {
-                    const weightNum = parseFloat(ex.weight) || 0;
-                    return sum + weightNum;
-                }, 0);
                 const dayMinutes = dayExerciseCount * 2; // ~2 minutes per exercise
 
                 return {
@@ -222,7 +212,7 @@ export const CreateCustomPlanScreen: React.FC<Props> = ({ navigation }) => {
                     title: day.isRestDay ? `${day.title} (Rest)` : day.title,
                     stats: day.isRestDay ? undefined : {
                         calories: dayCalories,
-                        weight: dayWeight,
+                        weight: 0,
                         minutes: dayMinutes,
                     },
                     exercises: day.exercises.map(({ tempId, ...exercise }) => exercise), // Remove tempId
@@ -485,7 +475,7 @@ export const CreateCustomPlanScreen: React.FC<Props> = ({ navigation }) => {
                                 </View>
 
                                 <View style={[styles.inputGroup, { flex: 1, marginLeft: 4 }]}>
-                                    <Text style={styles.label}>Weight (kg)</Text>
+                                    <Text style={styles.label}>{isBarbell(exerciseName) ? 'Kg with bar' : 'Weight (kg)'}</Text>
                                     <TextInput
                                         style={styles.input}
                                         value={weight}
@@ -516,7 +506,7 @@ export const CreateCustomPlanScreen: React.FC<Props> = ({ navigation }) => {
                                     <View style={styles.exerciseContent}>
                                         <Text style={styles.exerciseName}>{exercise.name}</Text>
                                         <Text style={styles.exerciseDetails}>
-                                            {exercise.sets} • {exercise.weight}
+                                            {exercise.sets} • {formatWeight(exercise.name, exercise.weight)}
                                         </Text>
                                     </View>
                                     <TouchableOpacity onPress={() => removeExercise(exercise.tempId)}>

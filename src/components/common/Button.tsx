@@ -9,6 +9,7 @@ interface ButtonProps {
   textStyle?: TextStyle;
   variant?: 'primary' | 'secondary';
   disabled?: boolean;
+  testID?: string;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -18,6 +19,7 @@ export const Button: React.FC<ButtonProps> = ({
   textStyle,
   variant = 'primary',
   disabled = false,
+  testID,
 }) => {
   const backgroundColor = disabled
     ? Theme.colors.gray[400]
@@ -27,6 +29,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <TouchableOpacity
+      testID={testID}
       style={[styles.container, { backgroundColor }, style]}
       onPress={onPress}
       disabled={disabled}>

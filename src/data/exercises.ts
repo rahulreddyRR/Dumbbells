@@ -24,7 +24,6 @@ export const EXERCISES: Exercise[] = [
   { id: '14', name: 'Lateral Raise', muscle: 'Shoulders', image: require('../assets/workouts/lateral_raise.webp') },
   { id: '15', name: 'Arnold Press', muscle: 'Shoulders', image: require('../assets/workouts/arnold_press.webp') },
   { id: '16', name: 'Front Raise', muscle: 'Shoulders', image: require('../assets/workouts/front_raise.webp') },
-  { id: '17', name: 'Overhead Press', muscle: 'Shoulders', image: require('../assets/workouts/overhead_press.webp') },
   
   { id: '18', name: 'Bench Press', muscle: 'Chest', image: require('../assets/workouts/bench_press.webp') },
   { id: '19', name: 'Incline Bench Press', muscle: 'Chest', image: require('../assets/workouts/incline_bench_press.webp') },
@@ -48,11 +47,31 @@ export const EXERCISES: Exercise[] = [
   { id: '35', name: 'Deadlift', muscle: 'Legs', image: require('../assets/workouts/deadlift.webp') },
 
   
-  { id: '36', name: 'Lying leg Raises', muscle: 'Abs', image: require('../assets/workouts/bw_lying_leg_rises.webp') },
+  { id: '36', name: 'Lying Leg Raises', muscle: 'Abs', image: require('../assets/workouts/bw_lying_leg_rises.webp') },
   { id: '37', name: 'Crunches', muscle: 'Abs', image: require('../assets/workouts/crunches.webp') },
   { id: '38', name: 'Mountain Climbers', muscle: 'Abs', image: require('../assets/workouts/mountain_climber.webp') },
   { id: '39', name: 'Bicycle', muscle: 'Abs', image: require('../assets/workouts/bw_bicycle.webp') },
   { id: '40', name: 'Hang Leg Raises', muscle: 'Abs', image: require('../assets/workouts/hang_leg_raises.webp') },
+
+  { id: '41', name: 'Barbell Bicep Curl', muscle: 'Biceps', image: require('../assets/barbell/bicep_curl.webp') },
+  { id: '42', name: 'Barbell Reverse Curl', muscle: 'Biceps', image: require('../assets/barbell/reverse_bicep_curl.webp') },
+  { id: '43', name: 'Barbell French Press', muscle: 'Triceps', image: require('../assets/barbell/french_press.webp') },
+  { id: '44', name: 'Barbell Lying French Press', muscle: 'Triceps', image: require('../assets/barbell/lying_french_press.webp') },
+  { id: '45', name: 'Barbell Close-Grip Bench Press', muscle: 'Triceps', image: require('../assets/barbell/close_grip_bench_press.webp') },
+  { id: '46', name: 'Barbell Overhead Press', muscle: 'Shoulders', image: require('../assets/barbell/overhead_press.webp') },
+  { id: '47', name: 'Barbell Front Raise', muscle: 'Shoulders', image: require('../assets/barbell/front_raise.webp') },
+  { id: '48', name: 'Barbell High Pull', muscle: 'Shoulders', image: require('../assets/barbell/high_pull.webp') },
+  { id: '49', name: 'Barbell Bench Press', muscle: 'Chest', image: require('../assets/barbell/bench_press.webp') },
+  { id: '50', name: 'Barbell Incline Bench Press', muscle: 'Chest', image: require('../assets/barbell/incline_bench_press.webp') },
+  { id: '51', name: 'Barbell Decline Bench Press', muscle: 'Chest', image: require('../assets/barbell/decline_bench_press.webp') },
+  { id: '52', name: 'Barbell Pullover', muscle: 'Chest', image: require('../assets/barbell/pullover.webp') },
+  { id: '53', name: 'Barbell Row', muscle: 'Back', image: require('../assets/barbell/bent_over.webp') },
+  { id: '54', name: 'Barbell Reverse-Grip Row', muscle: 'Back', image: require('../assets/barbell/reverse_grip_bent_over.webp') },
+  { id: '55', name: 'Barbell Shrugs', muscle: 'Back', image: require('../assets/barbell/shrug.webp') },
+  { id: '56', name: 'Barbell Squat', muscle: 'Legs', image: require('../assets/barbell/back_squat.webp') },
+  { id: '57', name: 'Barbell Front Squat', muscle: 'Legs', image: require('../assets/barbell/front_squat.webp') },
+  { id: '58', name: 'Barbell Deadlift', muscle: 'Legs', image: require('../assets/barbell/deadlift.webp') },
+  { id: '59', name: 'Barbell Calf Raise', muscle: 'Legs', image: require('../assets/barbell/calf_raise.webp') },
 ];
 
 export const CATEGORIES = ['All', 'Chest', 'Back', 'Legs', 'Shoulders', 'Biceps', 'Triceps', 'Abs'];

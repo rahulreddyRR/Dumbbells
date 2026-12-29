@@ -1,17 +1,19 @@
 import React, { memo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Theme } from '../../theme';
+import { isBarbell } from '../../utils/plan';
 
 interface Props {
+    exerciseName: string;
     weight: string;
     reps: number;
 }
 
-export const CurrentStats = memo(({ weight, reps }: Props) => {
+export const CurrentStats = memo(({ exerciseName, weight, reps }: Props) => {
     return (
         <View style={styles.statsContainer}>
             <View style={styles.statCard}>
-                <Text style={styles.statLabel}>WEIGHT</Text>
+                <Text style={styles.statLabel}>{isBarbell(exerciseName) ? 'WEIGHT INCL. BAR' : 'WEIGHT'}</Text>
                 <Text style={styles.statValue}>{weight}</Text>
             </View>
             <View style={styles.statCard}>

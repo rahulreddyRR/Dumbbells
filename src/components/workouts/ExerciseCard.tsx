@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Theme } from '../../theme';
 import { PlanExercise } from '../../data/workoutPlans';
-import { formatSets } from '../../utils/plan';
+import { formatSets, formatWeight } from '../../utils/plan';
 
 interface Props {
   exercise: PlanExercise;
@@ -21,23 +21,38 @@ export const ExerciseCard = memo(({ exercise, index, onImagePress }: Props) => {
       <View style={styles.exerciseContent}>
         <Text style={styles.exerciseName}>{exercise.name}</Text>
         <View style={styles.exerciseDetails}>
-          <View style={styles.detailItem}>
-            <Ionicons name="repeat" size={14} color={Theme.colors.gray[500]} />
-            <Text style={styles.detailText}>{formatSets(exercise.sets)}</Text>
-          </View>
-          <View style={styles.detailItem}>
-            <Ionicons name="barbell-outline" size={14} color={Theme.colors.gray[500]} />
-            <Text style={styles.detailText}>{exercise.weight}</Text>
-          </View>
+          {exercise.durationMinutes ? (
+            <View style={styles.detailItem}>
+              <Ionicons name="timer-outline" size={14} color={Theme.colors.gray[500]} />
+              <Text style={styles.detailText}>{exercise.durationMinutes} min</Text>
+            </View>
+          ) : (
+            <>
+              <View style={styles.detailItem}>
+                <Ionicons name="repeat" size={14} color={Theme.colors.gray[500]} />
+                <Text style={styles.detailText}>{formatSets(exercise.sets)}</Text>
+              </View>
+              <View style={styles.detailItem}>
+                <Ionicons name="barbell-outline" size={14} color={Theme.colors.gray[500]} />
+                <Text style={styles.detailText}>{formatWeight(exercise.name, exercise.weight)}</Text>
+              </View>
+            </>
+          )}
         </View>
       </View>
 
-      <TouchableOpacity
-        style={styles.exerciseAction}
-        onPress={() => onImagePress(exercise.image)}
-      >
-        <Ionicons name="information-circle-outline" size={20} color={Theme.colors.gray[500]} />
-      </TouchableOpacity>
+      {exercise.durationMinutes ? (
+        <View style={styles.exerciseAction}>
+          <Ionicons name="walk" size={20} color={Theme.colors.gray[500]} />
+        </View>
+      ) : (
+        <TouchableOpacity
+          style={styles.exerciseAction}
+          onPress={() => onImagePress(exercise.image)}
+        >
+          <Ionicons name="information-circle-outline" size={20} color={Theme.colors.gray[500]} />
+        </TouchableOpacity>
+      )}
     </View>
   );
 });

@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WorkoutPlan } from '../data/workoutPlans';
+import { CardioTimer } from '../utils/cardio';
+import { repairCustomPlans } from '../utils/customPlans';
 
 export interface CompletedWorkout {
   id: string;
@@ -21,6 +23,7 @@ export interface ActiveSession {
   accumulatedCalories: number;
   startTime: string; // ISO string
   restEndTime: string | null; // ISO string for when rest ends
+  cardio?: CardioTimer | null; // countdown of the current timed step
 }
 
 interface StoreState {
@@ -58,7 +61,7 @@ export const useWorkoutStore = create<StoreState>()(
       clearSession: () => set({ activeSession: null }),
       setActivePlan: (planId) => set({ activePlanId: planId }),
       addCustomPlan: (plan) => set((state) => ({
-        customPlans: [...state.customPlans, plan]
+        customPlans: [...state.customPlans, ...repairCustomPlans([plan])]
       })),
       getCustomPlans: () => get().customPlans,
       clearWorkoutHistory: () => set({ completedWorkouts: [] }),
@@ -76,6 +79,10 @@ export const useWorkoutStore = create<StoreState>()(
     {
       name: 'workout-storage',
       storage: createJSONStorage(() => AsyncStorage),
+      merge: (persisted, current) => {
+        const state = { ...current, ...(persisted as Partial<StoreState>) };
+        return { ...state, customPlans: repairCustomPlans(state.customPlans) };
+      },
     }
   )
 );

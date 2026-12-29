@@ -17,6 +17,9 @@ import { ActiveExerciseView } from '../../components/workouts/ActiveExerciseView
 import { CurrentStats } from '../../components/workouts/CurrentStats';
 import { TrackingControls } from '../../components/workouts/TrackingControls';
 import { NextUpPreview } from '../../components/workouts/NextUpPreview';
+import { isBarbell } from '../../utils/plan';
+import { CardioView } from '../../components/workouts/CardioView';
+import { CardioTimer, newTimer, pauseTimer } from '../../utils/cardio';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WorkoutTracking'>;
 
@@ -121,10 +124,14 @@ export const WorkoutTrackingScreen: React.FC<Props> = ({ route, navigation }) =>
     useEffect(() => {
         if (!isResting && workoutSequence.length > 0 && currentIndex < workoutSequence.length) {
             const step = workoutSequence[currentIndex];
+            if (step.exercise.durationMinutes) {
+                ttsService.speak(`${step.exercise.name}. ${step.exercise.durationMinutes} minutes`, soundEffects);
+                return;
+            }
             ttsService.announceExercise(
                 step.exercise.name,
                 `${step.reps}`,
-                step.exercise.weight,
+                isBarbell(step.exercise.name) ? `${step.exercise.weight} including the bar` : step.exercise.weight,
                 soundEffects
             );
         }
@@ -202,6 +209,7 @@ export const WorkoutTrackingScreen: React.FC<Props> = ({ route, navigation }) =>
 
         const updates: Partial<ActiveSession> = {
             currentStepIndex: nextIndex,
+            cardio: null,
             completedWeight: currentSession.completedWeight + stepWeight,
             accumulatedCalories: currentSession.accumulatedCalories + stepCalories,
             restEndTime: restDuration > 0
@@ -259,6 +267,7 @@ export const WorkoutTrackingScreen: React.FC<Props> = ({ route, navigation }) =>
 
     const handleNext = useCallback(() => handleStepCompletion(false), [handleStepCompletion]);
     const handleSkip = useCallback(() => handleStepCompletion(true), [handleStepCompletion]);
+    const handleCardioChange = useCallback((cardio: CardioTimer) => updateSession({ cardio }), [updateSession]);
 
     const handleQuit = useCallback(() => {
         setModalConfig({
@@ -267,7 +276,12 @@ export const WorkoutTrackingScreen: React.FC<Props> = ({ route, navigation }) =>
             buttons: [
                 {
                     text: 'Resume Later',
-                    onPress: () => { setModalVisible(false); navigation.goBack(); },
+                    onPress: () => {
+                        const timer = useWorkoutStore.getState().activeSession?.cardio;
+                        if (timer) updateSession({ cardio: pauseTimer(timer, Date.now()) });
+                        setModalVisible(false);
+                        navigation.goBack();
+                    },
                     style: 'default'
                 },
                 {
@@ -283,7 +297,7 @@ export const WorkoutTrackingScreen: React.FC<Props> = ({ route, navigation }) =>
             ]
         });
         setModalVisible(true);
-    }, [navigation, saveAndFinish, clearSession]);
+    }, [navigation, saveAndFinish, clearSession, updateSession]);
 
     if (!plan || !dayPlan || workoutSequence.length === 0) {
         return (
@@ -323,16 +337,29 @@ export const WorkoutTrackingScreen: React.FC<Props> = ({ route, navigation }) =>
 
             {/* Main Content */}
             <View style={styles.contentContainer}>
-                <ActiveExerciseView
-                    exercise={currentStep.exercise}
-                    currentSetIndex={currentStep.setIndex}
-                    totalSets={currentStep.totalSets}
-                />
+                {currentStep.exercise.durationMinutes ? (
+                    <CardioView
+                        key={currentIndex}
+                        name={currentStep.exercise.name}
+                        timer={activeSession?.cardio ?? newTimer(currentStep.exercise.durationMinutes)}
+                        onChange={handleCardioChange}
+                        onComplete={handleNext}
+                    />
+                ) : (
+                    <>
+                        <ActiveExerciseView
+                            exercise={currentStep.exercise}
+                            currentSetIndex={currentStep.setIndex}
+                            totalSets={currentStep.totalSets}
+                        />
 
-                <CurrentStats
-                    weight={currentStep.exercise.weight}
-                    reps={currentStep.reps}
-                />
+                        <CurrentStats
+                            exerciseName={currentStep.exercise.name}
+                            weight={currentStep.exercise.weight}
+                            reps={currentStep.reps}
+                        />
+                    </>
+                )}
 
                 <TrackingControls
                     onSkip={handleSkip}

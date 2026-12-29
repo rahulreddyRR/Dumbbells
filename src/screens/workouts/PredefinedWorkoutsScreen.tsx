@@ -1,3 +1,4 @@
+import { planDayFor } from '../../utils/plan';
 import React, { useState, useMemo, useCallback } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -39,7 +40,7 @@ export const PredefinedWorkoutsScreen = () => {
   const todayDayNum = todayDate.getDay(); // 0 (Sun) - 6 (Sat)
   const currentDayNum = todayDayNum === 0 ? 7 : todayDayNum;
 
-  const todaysWorkout = useMemo(() => activePlan?.schedule.find(d => d.day === currentDayNum), [activePlan, currentDayNum]);
+  const todaysWorkout = useMemo(() => activePlan && planDayFor(activePlan, currentDayNum), [activePlan, currentDayNum]);
 
   // Check if today's workout is completed
   const isTodayCompleted = useMemo(() => {

@@ -1,3 +1,4 @@
+import { dayStats } from '../../utils/plan';
 import React, { useState, useCallback, useMemo } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -82,11 +83,7 @@ export const WorkoutDetailsScreen: React.FC<Props> = ({ route, navigation }) => 
           onToggleActivePlan={handleToggleActivePlan}
         />
 
-        <StatsOverview
-          calories={currentDayPlan.stats?.calories || plan.stats?.calories || 0}
-          weight={currentDayPlan.stats?.weight || plan.stats?.weight || 0}
-          minutes={currentDayPlan.stats?.minutes || plan.stats?.minutes || 0}
-        />
+        <StatsOverview {...dayStats(currentDayPlan.stats, plan.stats)} />
 
         <DayNavigation
           selectedDay={selectedDay}

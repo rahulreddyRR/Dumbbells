@@ -14,7 +14,7 @@ export const ExerciseList = memo(({ exercises, onImagePress }: Props) => {
         <View style={styles.exercisesSection}>
             <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Exercises</Text>
-                <Text style={styles.exerciseCount}>{exercises.length} exercises</Text>
+                <Text style={styles.exerciseCount}>{exercises.length} {exercises.length === 1 ? 'exercise' : 'exercises'}</Text>
             </View>
 
             {exercises.map((item, index) => (

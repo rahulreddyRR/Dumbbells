@@ -31,3 +31,33 @@ export const formatSets = (sets: string): string => {
     ? `${count} × ${reps[0]} reps`
     : `${count}: ${reps.join(' + ')} reps`;
 };
+
+interface Stats {
+  calories: number;
+  weight: number;
+  minutes: number;
+}
+
+// A day's own figures, including real zeros; the plan's when the day has none.
+export const dayStats = (day: Stats | undefined, plan: Stats): Stats => day ?? plan;
+
+export const isBarbell = (name: string): boolean => name.startsWith('Barbell ');
+
+export const formatWeight = (name: string, weight: string): string =>
+  isBarbell(name) ? `${weight} incl. bar` : weight;
+
+// A "Daily" plan has one day that applies to every weekday (1 = Monday);
+// other plans map their day numbers to weekdays.
+export const planDayFor = <T extends { day: number }>(
+  plan: { frequency: string; schedule: T[] },
+  weekday: number,
+): T | undefined =>
+  plan.frequency === 'Daily' ? plan.schedule[0] : plan.schedule.find(d => d.day === weekday);
+
+// Total kg moved: every rep times its weight. Bodyweight ("-") counts as 0.
+export const volume = (exercises: { sets: string; weight: string }[]): number =>
+  exercises.reduce(
+    (sum, e) =>
+      sum + e.sets.split('+').reduce((n, r) => n + (Number(r) || 0), 0) * (parseFloat(e.weight) || 0),
+    0,
+  );

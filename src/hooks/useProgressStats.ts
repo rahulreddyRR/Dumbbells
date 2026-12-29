@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useWorkoutStore } from '../store/workoutStore';
+import { fromDateKey, toDateKey } from '../utils/date';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -27,14 +28,16 @@ export const useProgressStats = (selectedDate: Date, chartPeriod: 'week' | 'mont
   // Streak Calculation
   const streaks = useMemo(() => {
     const uniqueDates = Array.from(new Set(
-      completedWorkouts.map(w => w.date.split('T')[0])
+      completedWorkouts.map(w => toDateKey(new Date(w.date)))
     )).sort((a, b) => new Date(b).getTime() - new Date(a).getTime()); // Descending
 
     if (uniqueDates.length === 0) return { current: 0, best: 0 };
 
     // Check if today or yesterday has a workout for current streak
-    const today = new Date().toISOString().split('T')[0];
-    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    const today = toDateKey(new Date());
+    const yesterdayDate = new Date();
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+    const yesterday = toDateKey(yesterdayDate);
 
     let current = 0;
     const lastWorkout = uniqueDates[0];
@@ -42,12 +45,12 @@ export const useProgressStats = (selectedDate: Date, chartPeriod: 'week' | 'mont
 
     if (streakActive) {
       current = 1;
-      let checkDate = new Date(uniqueDates[0]);
+      let checkDate = fromDateKey(uniqueDates[0]);
 
       for (let i = 1; i < uniqueDates.length; i++) {
         const prevDate = new Date(checkDate);
         prevDate.setDate(prevDate.getDate() - 1);
-        const expectedStr = prevDate.toISOString().split('T')[0];
+        const expectedStr = toDateKey(prevDate);
 
         if (uniqueDates[i] === expectedStr) {
           current++;
@@ -111,8 +114,8 @@ export const useProgressStats = (selectedDate: Date, chartPeriod: 'week' | 'mont
 
   // Daily Stats (Filtered by selected date)
   const dailyData = useMemo(() => {
-    const dateStr = selectedDate.toISOString().split('T')[0];
-    const filtered = completedWorkouts.filter(w => w.date.startsWith(dateStr));
+    const dateStr = toDateKey(selectedDate);
+    const filtered = completedWorkouts.filter(w => toDateKey(new Date(w.date)) === dateStr);
 
     return {
       workouts: filtered,
@@ -139,8 +142,8 @@ export const useProgressStats = (selectedDate: Date, chartPeriod: 'week' | 'mont
     let realMax = 0;
 
     const bars = dateList.map(day => {
-      const dateStr = day.toISOString().split('T')[0];
-      const dayWorkouts = completedWorkouts.filter(w => w.date.startsWith(dateStr));
+      const dateStr = toDateKey(day);
+      const dayWorkouts = completedWorkouts.filter(w => toDateKey(new Date(w.date)) === dateStr);
       const duration = dayWorkouts.reduce((acc, w) => acc + w.durationMinutes, 0);
       if (duration > realMax) realMax = duration;
 
@@ -169,11 +172,9 @@ export const useProgressStats = (selectedDate: Date, chartPeriod: 'week' | 'mont
   // Calendar Marked Dates
   const markedDates = useMemo(() => {
     const marks: any = {};
-    const hoverDateStr = selectedDate.toISOString().split('T')[0];
-
     // Mark days with workouts
     completedWorkouts.forEach(w => {
-      const dateStr = w.date.split('T')[0];
+      const dateStr = toDateKey(new Date(w.date));
       // Reuse theme colors would be better if passed or imported, but for logic we keep structure
       // We'll trust the consumer to style, but here we construct the object structure
       // Actually, since styles are in component, we might just return the raw data or minimal structure
@@ -186,7 +187,7 @@ export const useProgressStats = (selectedDate: Date, chartPeriod: 'week' | 'mont
     });
 
     return marks;
-  }, [completedWorkouts, selectedDate]);
+  }, [completedWorkouts]);
 
   return {
     lifetimeStats,

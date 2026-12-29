@@ -2,6 +2,9 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert, TextInput, Modal, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { ScreenContainer } from '../components/common/Screen';
 import { Theme } from '../theme';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { RootStackParamList } from '../navigation/AppNavigator';
 import { useWorkoutStore } from '../store/workoutStore';
 import { useUserProfileStore } from '../store/userProfileStore';
 import { useAppSettingsStore } from '../store/appSettingsStore';
@@ -10,7 +13,10 @@ import { SettingRow } from '../components/settings/SettingRow';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 export const SettingsScreen = () => {
+  const navigation = useNavigation();
+
   // Workout data management
+  const resetWorkoutData = useWorkoutStore((state) => state.resetAll);
   const clearWorkoutHistory = useWorkoutStore((state) => state.clearWorkoutHistory);
   const deleteCustomPlans = useWorkoutStore((state) => state.deleteCustomPlans);
 
@@ -83,11 +89,12 @@ export const SettingsScreen = () => {
           text: 'Reset Everything',
           style: 'destructive',
           onPress: () => {
-            clearWorkoutHistory();
-            deleteCustomPlans();
+            resetWorkoutData();
             resetUserProfile();
             resetAppSettings();
-            Alert.alert('Success', 'All data has been reset');
+            navigation
+              .getParent<NativeStackNavigationProp<RootStackParamList>>()
+              ?.reset({ index: 0, routes: [{ name: 'Onboarding' }] });
           },
         },
       ]

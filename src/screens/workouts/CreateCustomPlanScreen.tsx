@@ -9,6 +9,7 @@ import { PlanExercise, DayPlan, WorkoutPlan } from '../../data/workoutPlans';
 import { useWorkoutStore } from '../../store/workoutStore';
 import { ConfirmationModal } from '../../components/common/ConfirmationModal';
 import { EXERCISES, CATEGORIES } from '../../data/exercises';
+import { syncDays } from '../../utils/plan';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateCustomPlan'>;
 
@@ -281,18 +282,10 @@ export const CreateCustomPlanScreen: React.FC<Props> = ({ navigation }) => {
             return;
         }
 
-        // Initialize days array based on daysPerWeek
-        const initialDays: CustomDay[] = [];
-        for (let i = 1; i <= numDays; i++) {
-            initialDays.push({
-                day: i,
-                title: `Day ${i}`,
-                exercises: [],
-                isRestDay: false
-            });
-        }
-        setDays(initialDays);
-        setCurrentDayIndex(0);
+        // Keep anything already added when coming back from step 1
+        const nextDays = syncDays(days, numDays);
+        setDays(nextDays);
+        setCurrentDayIndex(Math.min(currentDayIndex, nextDays.length - 1));
 
         setStep(2);
     };

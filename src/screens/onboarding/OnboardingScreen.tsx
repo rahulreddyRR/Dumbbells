@@ -69,17 +69,8 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
 
         // Firebase Analytics
         try {
-            await analytics().setUserProperties({
-                age: age,
-                weight: weight,
-                height: height,
-            });
-            await analytics().logEvent('onboarding_complete', {
-                name: name.trim(),
-                age: ageNum,
-                weight: weightNum,
-                height: heightNum,
-            });
+            // No parameters: name and body measurements stay on the device.
+            await analytics().logEvent('onboarding_complete');
         } catch (error) {
             console.error('Analytics error:', error);
         }

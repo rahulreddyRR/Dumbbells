@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Theme } from '../../theme';
+import { toDateKey } from '../../utils/date';
 
 const CHART_HEIGHT = 150;
 
@@ -42,7 +43,7 @@ export const ActivityChart = memo(({ data, period, onPeriodChange, selectedDate,
 
             <View style={styles.chartContainer}>
                 {data.bars.map((bar, index) => {
-                    const isBarSelected = bar.fullDate === selectedDate.toISOString().split('T')[0];
+                    const isBarSelected = bar.fullDate === toDateKey(selectedDate);
                     // In monthly view, bars are thinner
                     const barWidth = period === 'week' ? 12 : 6;
                     const barMargin = period === 'week' ? 0 : 2;

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Theme } from '../../theme';
 import { PlanExercise } from '../../data/workoutPlans';
+import { formatSets } from '../../utils/plan';
 
 interface Props {
   exercise: PlanExercise;
@@ -22,7 +23,7 @@ export const ExerciseCard = memo(({ exercise, index, onImagePress }: Props) => {
         <View style={styles.exerciseDetails}>
           <View style={styles.detailItem}>
             <Ionicons name="repeat" size={14} color={Theme.colors.gray[500]} />
-            <Text style={styles.detailText}>{exercise.sets} sets</Text>
+            <Text style={styles.detailText}>{formatSets(exercise.sets)}</Text>
           </View>
           <View style={styles.detailItem}>
             <Ionicons name="barbell-outline" size={14} color={Theme.colors.gray[500]} />

@@ -2,6 +2,7 @@ import React, { memo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Calendar, DateData } from 'react-native-calendars';
 import { Theme } from '../../theme';
+import { toDateKey } from '../../utils/date';
 
 interface CalendarSectionProps {
     selectedDate: Date;
@@ -10,7 +11,7 @@ interface CalendarSectionProps {
 }
 
 export const CalendarSection = memo(({ selectedDate, onDateSelect, markedDates }: CalendarSectionProps) => {
-    const selectedStr = selectedDate.toISOString().split('T')[0];
+    const selectedStr = toDateKey(selectedDate);
 
     // Merge selection with marks
     const finalMarked = { ...markedDates };
@@ -41,7 +42,7 @@ export const CalendarSection = memo(({ selectedDate, onDateSelect, markedDates }
             <Calendar
                 current={selectedStr}
                 onDayPress={(day: DateData) => {
-                    onDateSelect(new Date(day.timestamp));
+                    onDateSelect(new Date(day.year, day.month - 1, day.day));
                 }}
                 markedDates={finalMarked}
                 theme={{

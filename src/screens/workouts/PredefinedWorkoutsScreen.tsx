@@ -14,6 +14,7 @@ import { ConfirmationModal } from '../../components/common/ConfirmationModal';
 import { TodaysWorkoutCard } from '../../components/workouts/TodaysWorkoutCard';
 import { WorkoutsScreenHeader } from '../../components/workouts/WorkoutsScreenHeader';
 
+import { toDateKey } from '../../utils/date';
 import { AppConfig } from '../../config/AppConfig';
 
 export const PredefinedWorkoutsScreen = () => {
@@ -43,11 +44,11 @@ export const PredefinedWorkoutsScreen = () => {
   // Check if today's workout is completed
   const isTodayCompleted = useMemo(() => {
     if (!activePlan || !todaysWorkout) return false;
-    const todayStr = todayDate.toISOString().split('T')[0];
+    const todayStr = toDateKey(todayDate);
 
     return completedWorkouts.some(w =>
       w.planId === activePlan.id &&
-      w.date.startsWith(todayStr)
+      toDateKey(new Date(w.date)) === todayStr
     );
   }, [activePlan, todaysWorkout, completedWorkouts]);
 

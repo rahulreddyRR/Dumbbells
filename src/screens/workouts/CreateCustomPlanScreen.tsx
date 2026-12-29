@@ -215,7 +215,7 @@ export const CreateCustomPlanScreen: React.FC<Props> = ({ navigation }) => {
                         weight: 0,
                         minutes: dayMinutes,
                     },
-                    exercises: day.exercises.map(({ tempId, ...exercise }) => exercise), // Remove tempId
+                    exercises: day.exercises.map(({ tempId: _tempId, ...exercise }) => exercise), // Remove tempId
                 };
             }),
         };

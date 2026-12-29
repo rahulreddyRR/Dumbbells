@@ -1,5 +1,5 @@
 import React, { memo } from 'react';
-import { View, Modal, TouchableWithoutFeedback, Image, StyleSheet } from 'react-native';
+import { View, Modal, TouchableWithoutFeedback, StyleSheet } from 'react-native';
 import { Theme } from '../../theme';
 
 import FastImage from 'react-native-fast-image';

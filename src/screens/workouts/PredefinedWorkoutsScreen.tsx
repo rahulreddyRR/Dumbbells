@@ -45,7 +45,7 @@ export const PredefinedWorkoutsScreen = () => {
   // Check if today's workout is completed
   const isTodayCompleted = useMemo(() => {
     if (!activePlan || !todaysWorkout) return false;
-    const todayStr = toDateKey(todayDate);
+    const todayStr = toDateKey(new Date());
 
     return completedWorkouts.some(w =>
       w.planId === activePlan.id &&

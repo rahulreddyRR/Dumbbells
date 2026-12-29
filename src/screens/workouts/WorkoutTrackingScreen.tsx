@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../navigation/AppNavigator';
@@ -57,7 +57,11 @@ export const WorkoutTrackingScreen: React.FC<Props> = ({ route, navigation }) =>
         return sequence;
     }, [dayPlan]);
 
-    const [currentIndex, setCurrentIndex] = useState(0);
+    // Start on the saved step so a resumed workout never shows or says the first one
+    const [currentIndex, setCurrentIndex] = useState(() => {
+        const session = useWorkoutStore.getState().activeSession;
+        return session && session.planId === planId && session.day === day ? session.currentStepIndex : 0;
+    });
 
     // Get sound effects setting
     const { soundEffects, restTimerSound } = useAppSettingsStore((state) => state.settings);
@@ -100,10 +104,12 @@ export const WorkoutTrackingScreen: React.FC<Props> = ({ route, navigation }) =>
         }
     }, [activeSession?.restEndTime, updateSession]);
 
-    // Resume or Start Session
+    // Resume or Start Session. The session is read from the store rather than
+    // subscribed to, so this only runs when a different workout is opened.
     useEffect(() => {
-        if (activeSession && activeSession.planId === planId && activeSession.day === day) {
-            setCurrentIndex(activeSession.currentStepIndex);
+        const session = useWorkoutStore.getState().activeSession;
+        if (session && session.planId === planId && session.day === day) {
+            setCurrentIndex(session.currentStepIndex);
         } else {
             startSession({
                 planId,
@@ -116,12 +122,19 @@ export const WorkoutTrackingScreen: React.FC<Props> = ({ route, navigation }) =>
             });
             setCurrentIndex(0);
         }
-    }, [planId, day, startSession]); // Intentionally omitting activeSession to avoid loop if possible, but logic seems fine as is if stable.
-    // Actually, dependency on activeSession is tricky. Better to check once on mount or when planId/day changes.
-    // The current logic seems to handle "resume" vs "start fresh" correctly based on route params match.
+    }, [planId, day, startSession]);
+
+    // Silence anything still queued when the screen closes
+    const completed = useRef(false);
+    useEffect(() => () => {
+        if (!completed.current) ttsService.stop();
+    }, []);
 
     // TTS: Announce Exercise
     useEffect(() => {
+        // isResting lags one render behind the store after a set is finished
+        const restEndTime = useWorkoutStore.getState().activeSession?.restEndTime;
+        if (restEndTime && restEndTime > new Date().toISOString()) return;
         if (!isResting && workoutSequence.length > 0 && currentIndex < workoutSequence.length) {
             const step = workoutSequence[currentIndex];
             if (step.exercise.durationMinutes) {
@@ -160,8 +173,8 @@ export const WorkoutTrackingScreen: React.FC<Props> = ({ route, navigation }) =>
         });
 
         clearSession();
-        navigation.navigate('Main');
-    }, [activeSession, plan, addCompletedWorkout, clearSession, navigation]);
+        navigation.popTo('Main');
+    }, [plan, addCompletedWorkout, clearSession, navigation]);
 
     const handleFinishPress = useCallback(() => {
         if (currentIndex < workoutSequence.length - 1) {
@@ -227,6 +240,7 @@ export const WorkoutTrackingScreen: React.FC<Props> = ({ route, navigation }) =>
             const durationMinutes = Math.max(1, Math.round((Date.now() - startTime) / 60000));
 
             // TTS: Announce Workout Complete
+            completed.current = true;
             ttsService.announceWorkoutComplete(soundEffects);
 
             addCompletedWorkout({
@@ -239,12 +253,12 @@ export const WorkoutTrackingScreen: React.FC<Props> = ({ route, navigation }) =>
                 weightLifted: currentSession.completedWeight + stepWeight,
             });
             clearSession();
-            navigation.navigate('Main');
+            navigation.popTo('Main');
         } else {
             updateSession(updates);
             setCurrentIndex(nextIndex);
         }
-    }, [activeSession, currentIndex, dayPlan?.stats?.calories, plan, workoutSequence, restTimerSound, soundEffects, addCompletedWorkout, clearSession, navigation, updateSession]);
+    }, [currentIndex, dayPlan?.stats?.calories, plan, workoutSequence, restTimerSound, soundEffects, addCompletedWorkout, clearSession, navigation, updateSession]);
 
     // Timer Handlers
     const handleTimerComplete = useCallback(() => {

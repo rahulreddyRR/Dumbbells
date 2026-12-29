@@ -13,7 +13,7 @@ class TTSService {
       // iOS: Play audio even if silent switch is on
       try {
         Tts.setIgnoreSilentSwitch("ignore");
-      } catch (e) {
+      } catch {
         // Ignore error on Android/if unavailable
       }
       
@@ -44,7 +44,8 @@ class TTSService {
   }
 
   async announceExercise(exerciseName: string, sets: string, weight: string, shouldSpeak: boolean = true) {
-    const message = `${exerciseName}. ${sets} reps. ${weight}`;
+    // Bodyweight moves store '-' as their weight
+    const message = `${exerciseName}. ${sets} reps.${/\d/.test(weight) ? ` ${weight}` : ''}`;
     await this.speak(message, shouldSpeak);
   }
 

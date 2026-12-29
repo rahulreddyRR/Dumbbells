@@ -1,10 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Theme } from '../../theme';
 import { WorkoutPlan } from '../../data/workoutPlans';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-const { width } = Dimensions.get('window');
 
 interface PlanCardProps {
   plan: WorkoutPlan;
